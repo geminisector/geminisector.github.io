@@ -60,8 +60,9 @@ def main() -> int:
     #VA: Substituted literal 4 with a variable.
     grid_dim = 4
     cell_w = sheet.width // grid_dim
+    additional_row = 0 if 0 == sheet.height % grid_dim else 1
     #VA: Replaced straight division with a division plus one if the modulo is not zero to accommodate for an additional line.
-    cell_h = (sheet.height // grid_dim) + (0 if 0 == sheet.height % grid_dim else 1)
+    cell_h = (sheet.height // grid_dim) + additional_row
 
     for folder, slug, row, col, neutral in records:
         cell = sheet.crop((col * cell_w, row * cell_h, (col + 1) * cell_w, (row + 1) * cell_h))
@@ -74,6 +75,8 @@ def main() -> int:
 
     print(f"\nWrote {len(records)} portraits from {args.sheet.name} "
           f"({sheet.width}x{sheet.height}, {cell_w}x{cell_h} cells).")
+    if additional_row:
+        print(f"\nAn additional row was added.")
     return 0
 
 
