@@ -76,7 +76,10 @@
   "appearance": "A confident, athletic woman with a fighter pilot's bearing, a sharp grin, and a wardrobe that alternates between practical flight gear and unapologetically glamorous port attire.",
   "fav_base": "pleasure",
   "base_affection": 40,
-  "grid": [4,0],
+  "grid": {
+    "row": 4  ,
+    "col": 0
+  }  ,
   "dialogue": {
     "stages": [
       {
