@@ -57,7 +57,11 @@ def main() -> int:
         parser.error(f"no character folders found under {CHARACTERS_DIR}")
 
     sheet = Image.open(args.sheet).convert("RGB")
-    cell_w, cell_h = sheet.width // 4, sheet.height // 4
+    #VA: Substituted literal 4 with a variable.
+    grid_dim = 4
+    cell_w = sheet.width // grid_dim
+    #VA: Replaced straight division with a division plus one if the modulo is not zero to accomodate for an additional line.
+    cell_h = (sheet.height // grid_dim) + 0 if 0 == sheet.height % grid_dim else 1
 
     for folder, slug, row, col, neutral in records:
         cell = sheet.crop((col * cell_w, row * cell_h, (col + 1) * cell_w, (row + 1) * cell_h))
