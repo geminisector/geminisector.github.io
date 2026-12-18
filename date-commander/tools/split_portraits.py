@@ -80,5 +80,5 @@ def main() -> int:
     return 0
 
 
-if __name__ == "__main__":
+if "__main__" == __name__:  #VA: rewrote the if condition.
     raise SystemExit(main())
