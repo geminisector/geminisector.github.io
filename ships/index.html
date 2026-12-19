@@ -17,43 +17,93 @@
     <link rel="stylesheet" href="../styles.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
     <style>
+        :root {
+            --viewer-surface: #151928;
+            --viewer-border: rgba(255, 255, 255, 0.16);
+            --viewer-text: #e0e6f3;
+            --viewer-muted: #a8b3c7;
+            --viewer-accent: #00f0ff;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--viewer-text);
+        }
+
         .card {
-            border: none;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            background-color: var(--viewer-surface);
+            color: var(--viewer-text);
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
             border-radius: 12px;
             position: relative;
             overflow: hidden;
         }
 
+        .card:hover {
+            transform: none;
+            border-color: rgba(0, 240, 255, 0.35);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Bootstrap's text utilities are light-theme colours; remap them. */
+        .text-primary {
+            color: var(--viewer-accent) !important;
+        }
+
+        .text-muted {
+            color: var(--viewer-muted) !important;
+        }
+
         .data-label {
             font-weight: 700;
-            color: #6c757d;
+            color: var(--viewer-muted);
             font-size: 0.75rem;
             text-transform: uppercase;
+            letter-spacing: 0.03em;
         }
 
         .data-value {
             font-weight: 600;
-            color: #212529;
+            color: var(--viewer-text);
             font-size: 1rem;
         }
 
+        .nav-pills {
+            gap: 6px;
+        }
+
         .nav-pills .nav-link {
-            color: #495057;
+            color: var(--viewer-text);
+            background-color: rgba(21, 25, 40, 0.75);
+            border: 1px solid var(--viewer-border);
             font-weight: 600;
             cursor: pointer;
         }
 
+        .nav-pills .nav-link:hover {
+            color: var(--viewer-accent);
+            border-color: var(--viewer-accent);
+        }
+
         .nav-pills .nav-link.active {
-            background-color: #0d6efd;
-            color: white;
+            background-color: var(--viewer-accent);
+            border-color: var(--viewer-accent);
+            color: #0b0d17;
         }
 
         .filter-section {
-            background: white;
+            background-color: var(--viewer-surface);
+            color: var(--viewer-text);
+            border: 1px solid rgba(0, 240, 255, 0.35);
             padding: 20px;
             border-radius: 12px;
             margin-bottom: 30px;
+        }
+
+        .filter-section .form-label,
+        .filter-section label {
+            color: var(--viewer-text);
         }
 
         .tag-btn {
@@ -62,24 +112,48 @@
             border-radius: 20px;
             font-size: 0.85rem;
             padding: 5px 15px;
+            color: var(--viewer-text);
+            border-color: var(--viewer-border);
+            background-color: transparent;
+        }
+
+        .tag-btn:hover {
+            color: var(--viewer-accent);
+            border-color: var(--viewer-accent);
+            background-color: rgba(0, 240, 255, 0.08);
         }
 
         .tag-btn.active {
-            background-color: #0d6efd !important;
-            color: white !important;
+            background-color: var(--viewer-accent) !important;
+            border-color: var(--viewer-accent) !important;
+            color: #0b0d17 !important;
         }
 
         .component-table {
             font-size: 0.85rem;
             margin-top: 10px;
+            --bs-table-color: var(--viewer-text);
+            --bs-table-bg: transparent;
+            --bs-table-border-color: var(--viewer-border);
+            color: var(--viewer-text);
+        }
+
+        .component-table > :not(caption) > * > * {
+            color: var(--viewer-text);
+            border-color: var(--viewer-border);
         }
 
         .weapon-badge {
             margin: 2px;
             font-weight: 600;
-            background-color: #e9ecef;
-            color: #0d6efd;
-            border: 1px solid #dee2e6;
+            background-color: rgba(0, 240, 255, 0.12);
+            color: var(--viewer-accent);
+            border: 1px solid rgba(0, 240, 255, 0.35);
+        }
+
+        .badge.bg-dark {
+            background-color: #2a3147 !important;
+            border: 1px solid var(--viewer-border);
         }
 
         .btn-copy {
@@ -88,16 +162,26 @@
             padding: 4px 12px;
         }
 
-        /* VDU Image Styling - Optimized for 55x50px */
+        .btn-outline-primary {
+            color: var(--viewer-accent);
+            border-color: var(--viewer-accent);
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--viewer-accent);
+            border-color: var(--viewer-accent);
+            color: #0b0d17;
+        }
+
         /* VDU Image Styling - Optimized for 55x50px */
         .vdu-wrapper {
             float: right;
             margin-left: 15px;
             margin-bottom: 5px;
-            background: rgba(0, 0, 0, 0.05);
+            background: rgba(255, 255, 255, 0.08);
             padding: 4px;
             border-radius: 4px;
-            border: 1px solid rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--viewer-border);
             line-height: 0;
         }
 
