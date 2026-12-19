@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Survey Commander - Blind A/B Arena</title>
+  <link rel="stylesheet" href="../styles.css" />
+  <style>
+    /* Page-specific layout only. Theme, fonts, buttons and cards come from ../styles.css. */
+    body { min-height: 100vh; }
+    .survey-app { padding-top: 8px; }
+
+    .meta {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.78rem;
+      color: #7a88aa;
+    }
+
+    .page-header { padding-top: 40px; }
+    .page-header .meta { margin-top: 14px; }
+
+    .vote-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 0 0 18px;
+      padding: 12px;
+      background: rgba(11, 13, 23, 0.94);
+      border: 1px solid var(--accent-color);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-glow);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+    }
+
+    .vote-bar .vote-btn { padding: 12px 10px; font-size: 0.9rem; }
+    .survey-app button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    .vote-skip { color: #9aa7bf; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 14px 16px;
+      background: var(--card-bg);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .status {
+      min-height: 22px;
+      margin-bottom: 14px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.82rem;
+      color: #7a88aa;
+    }
+    .status.ok { color: #8dffb0; }
+    .status.err { color: #ffb14e; }
+
+    .arena {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .arena .card {
+      display: flex;
+      flex-direction: column;
+      min-height: 320px;
+      padding: 20px;
+    }
+    .arena .card:hover { transform: none; }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+      font-size: 0.9rem;
+      color: var(--accent-color);
+    }
+
+    .prose {
+      flex: 1;
+      white-space: pre-wrap;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: var(--text-color);
+    }
+
+    .upload-box {
+      margin-top: 18px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.78rem;
+      color: #7a88aa;
+    }
+    .upload-box code { color: var(--accent-color); }
+
+    .section {
+      margin-top: 32px;
+      padding: 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--accent-color);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .section h2 { font-size: 1.2rem; letter-spacing: 1px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.82rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.15);
+    }
+    th { color: #7a88aa; font-weight: 400; }
+
+    @media (max-width: 820px) {
+      .arena { grid-template-columns: 1fr; }
+      .vote-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      .page-header { padding: 32px 12px 18px; }
+      .controls { padding: 12px; }
+      .vote-bar { padding: 8px; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container survey-app">
+    <div class="page-header">
+      <div class="breadcrumb"><a href="../">Gemini Sector</a> / Survey Commander</div>
+      <h1>Blind A/B Arena</h1>
+      <p>Combat log narratives — vote on engagement without knowing which model generated each output.</p>
+      <div class="meta" id="session-meta">Votes cast this session: 0</div>
+    </div>
+
+    <div class="vote-bar" role="group" aria-label="Vote on the current pair">
+      <button class="primary-button vote-btn" id="vote-a" type="button">A is more engaging</button>
+      <button class="primary-button vote-btn" id="vote-b" type="button">B is more engaging</button>
+      <button class="secondary-button vote-btn" id="vote-tie" type="button">Tie / Both good</button>
+      <button class="secondary-button vote-btn vote-skip" id="vote-skip" type="button">Skip pair</button>
+    </div>
+
+    <div class="controls">
+      <button class="secondary-button" id="refresh-lb" type="button">Refresh Leaderboard</button>
+    </div>
+
+    <div class="status" id="status">Loading candidates...</div>
+
+    <div class="arena">
+      <article class="card">
+        <div class="card-header">
+          <span>Candidate A</span>
+          <span class="meta" id="meta-a"></span>
+        </div>
+        <div class="prose" id="text-a"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <span>Candidate B</span>
+          <span class="meta" id="meta-b"></span>
+        </div>
+        <div class="prose" id="text-b"></div>
+      </article>
+    </div>
+
+    <div class="upload-box">
+      Tip: Commit your <code>local.json</code> next to <code>index.html</code> in your GitHub Pages repo so it loads for all visitors.
+    </div>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Live Elo Leaderboard</h2>
+        <div class="meta" id="total-votes-meta">Total votes: -</div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Model</th>
+              <th>Elo</th>
+              <th>Matches</th>
+              <th>W / L / T</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body">
+            <tr><td colspan="5" class="meta">No leaderboard data loaded yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxp6jdG0-wn4PkGSvVtDdWtbmRvQhllA5uuMOUwI5N6_UUzL2YtgBi3A_r2u17A8eAY/exec';
+    const BENCHMARK_ID = 'local.json';
+
+    const state = {
+      rawResults: [],
+      candidates: [],
+      pair: null,
+      sessionVotes: 0,
+      submitting: false
+    };
+
+    const el = {
+      refreshLb: document.getElementById('refresh-lb'),
+      status: document.getElementById('status'),
+      sessionMeta: document.getElementById('session-meta'),
+      textA: document.getElementById('text-a'),
+      textB: document.getElementById('text-b'),
+      metaA: document.getElementById('meta-a'),
+      metaB: document.getElementById('meta-b'),
+      voteA: document.getElementById('vote-a'),
+      voteB: document.getElementById('vote-b'),
+      voteTie: document.getElementById('vote-tie'),
+      voteSkip: document.getElementById('vote-skip'),
+      lbBody: document.getElementById('leaderboard-body'),
+      totalVotesMeta: document.getElementById('total-votes-meta')
+    };
+
+    function getSessionId() {
+      const key = 'arena_session_id';
+      let id = localStorage.getItem(key);
+      if (!id) {
+        id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(36).slice(2));
+        localStorage.setItem(key, id);
+      }
+      return id;
+    }
+
+    function setStatus(msg, kind = '') {
+      el.status.textContent = msg;
+      el.status.className = 'status' + (kind ? ' ' + kind : '');
+    }
+
+    function cleanResponse(text) {
+      return String(text || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+    }
+
+    function rebuildCandidates() {
+      const list = [];
+      for (const item of state.rawResults) {
+        const model = item.model || 'unknown';
+        const hasError = Boolean(item.error) || item.status === 'error';
+        const cleaned = cleanResponse(item.response);
+        const isEmpty = cleaned.length === 0;
+
+        if (hasError || isEmpty) continue;
+
+        list.push({
+          model,
+          text: isEmpty ? '(Empty or error output)' : cleaned,
+          tokensPerS: item.tokens_per_s ?? item.runs?.[0]?.tokens_per_s ?? null
+        });
+      }
+
+      state.candidates = list;
+      if (state.candidates.length < 2) {
+        state.pair = null;
+        el.textA.textContent = '';
+        el.textB.textContent = '';
+        setStatus('Need at least 2 valid candidates in local.json.', 'err');
+        setVotingEnabled(false);
+        return;
+      }
+
+      pickNextPair();
+    }
+
+    function pickNextPair() {
+      const n = state.candidates.length;
+      const i = Math.floor(Math.random() * n);
+      let j = Math.floor(Math.random() * (n - 1));
+      if (j >= i) j += 1;
+
+      const flip = Math.random() < 0.5;
+      const first = state.candidates[i];
+      const second = state.candidates[j];
+
+      state.pair = flip
+        ? { modelA: second.model, textA: second.text, modelB: first.model, textB: first.text, pairShown: 'swapped' }
+        : { modelA: first.model, textA: first.text, modelB: second.model, textB: second.text, pairShown: 'direct' };
+
+      el.textA.textContent = state.pair.textA;
+      el.textB.textContent = state.pair.textB;
+      el.metaA.textContent = '';
+      el.metaB.textContent = '';
+      setVotingEnabled(true);
+    }
+
+    function setVotingEnabled(enabled) {
+      el.voteA.disabled = !enabled;
+      el.voteB.disabled = !enabled;
+      el.voteTie.disabled = !enabled;
+      el.voteSkip.disabled = !enabled;
+    }
+
+    async function castVote(winner) {
+      if (!state.pair || state.submitting) return;
+      state.submitting = true;
+      setVotingEnabled(false);
+
+      const payload = {
+        session_id: getSessionId(),
+        benchmark_id: BENCHMARK_ID,
+        model_a: state.pair.modelA,
+        model_b: state.pair.modelB,
+        winner,
+        pair_shown: state.pair.pairShown
+      };
+
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        state.sessionVotes += 1;
+        el.sessionMeta.textContent = `Votes cast this session: ${state.sessionVotes}`;
+        setStatus(`Vote recorded (${winner === 'tie' ? 'Tie' : 'Candidate ' + winner}). Loading next pair...`, 'ok');
+        pickNextPair();
+      } catch (err) {
+        setStatus(`Failed to send vote: ${err.message}`, 'err');
+        setVotingEnabled(true);
+      } finally {
+        state.submitting = false;
+      }
+    }
+
+    async function loadLeaderboard() {
+      el.refreshLb.disabled = true;
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, { cache: 'no-store' });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Invalid response');
+
+        el.totalVotesMeta.textContent = `Total votes: ${data.total_votes ?? 0}`;
+        const rows = data.leaderboard || [];
+        if (!rows.length) {
+          el.lbBody.innerHTML = '<tr><td colspan="5" class="meta">No votes recorded yet.</td></tr>';
+          return;
+        }
+
+        el.lbBody.innerHTML = rows.map((r, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><code>${escapeHtml(r.model)}</code></td>
+            <td><strong>${r.elo}</strong></td>
+            <td>${r.matches}</td>
+            <td>${r.wins} / ${r.losses} / ${r.ties}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        el.lbBody.innerHTML = `<tr><td colspan="5" class="meta">Could not load leaderboard: ${escapeHtml(err.message)}</td></tr>`;
+      } finally {
+        el.refreshLb.disabled = false;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function loadBenchmarkJson() {
+      try {
+        const res = await fetch(`./${BENCHMARK_ID}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        state.rawResults = Array.isArray(data.results) ? data.results : [];
+        rebuildCandidates();
+        setStatus(`Loaded ${state.candidates.length} candidates from ${BENCHMARK_ID}.`, 'ok');
+      } catch (err) {
+        setStatus(`Could not auto-load ${BENCHMARK_ID} (${err.message}).`, 'err');
+        setVotingEnabled(false);
+      }
+    }
+
+    el.voteA.addEventListener('click', () => castVote('A'));
+    el.voteB.addEventListener('click', () => castVote('B'));
+    el.voteTie.addEventListener('click', () => castVote('tie'));
+    el.voteSkip.addEventListener('click', () => {
+      pickNextPair();
+      setStatus('Skipped pair.');
+    });
+    el.refreshLb.addEventListener('click', loadLeaderboard);
+
+    getSessionId();
+    loadBenchmarkJson();
+    loadLeaderboard();
+  </script>
+</body>
+</html>
