@@ -11,6 +11,7 @@
         'man': 'Manuals',
         'ships': 'Ships and Weapons',
         'nomad_virtues': 'Nomad Virtues',
+        'kvirtue': 'Kilrathi Virtues',
         'universe': 'Universe Browser',
         'bridge': 'Operations Commander',
         'comic': 'Sunday Comics',

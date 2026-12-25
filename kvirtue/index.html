@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<!--
+  Kilrathi Codex — Trial of the Three Principles.
+  Shares the site look (../styles.css, ../header.js, ../footer.js) with a
+  red-copper accent to match the Kilrathi's, er, darker side.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kilrathi Virtues — Codex of the Eight Professions</title>
+  <link rel="icon" type="image/x-icon" href="../images/favicon.gif" />
+  <link rel="stylesheet" href="../styles.css" />
+  <style>
+    /* Red copper takes over the shared cyan accent for this evil little codex. */
+    :root {
+      --kv-red: #a8282f;
+      --kv-red-bright: #d44040;
+      --kv-copper: #b87333;
+      --kv-copper-bright: #e0904a;
+      --kv-ink: #0c0b0e;
+      --kv-panel: #16141a;
+      --kv-text: #efe6da;
+      --kv-muted: #a79b8c;
+
+      --accent-color: #c05a3a;
+      --accent-hover: #e8835b;
+      --card-bg: #17141a;
+      --text-color: var(--kv-text);
+      --shadow-glow: 0 0 8px rgba(192, 90, 58, 0.4);
+      --shadow-glow-hover: 0 0 15px rgba(216, 122, 85, 0.8), 0 0 25px rgba(184, 115, 51, 0.35);
+    }
+
+    body {
+      background-color: var(--kv-ink);
+      background-image:
+        radial-gradient(ellipse at top, rgba(168, 40, 47, 0.18), transparent 55%),
+        radial-gradient(ellipse at bottom right, rgba(184, 115, 51, 0.15), transparent 50%),
+        url('../images/starfield.svg');
+      background-repeat: no-repeat, no-repeat, repeat;
+      background-attachment: fixed, fixed, fixed;
+    }
+
+    .hidden { display: none !important; }
+
+    /* --- Brand bar --- */
+    .kv-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      margin-bottom: 26px;
+      background: linear-gradient(160deg, rgba(28, 25, 34, 0.94), rgba(18, 16, 22, 0.96));
+      border: 1px solid rgba(184, 115, 51, 0.35);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(224, 144, 74, 0.15);
+    }
+
+    .kv-brand { display: flex; align-items: center; gap: 12px; }
+
+    .kv-crest {
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(168, 40, 47, 0.85), #0c0b0e);
+      border: 1px solid rgba(184, 115, 51, 0.6);
+      box-shadow: 0 0 18px rgba(168, 40, 47, 0.35);
+      flex: none;
+    }
+
+    .kv-crest svg { width: 24px; height: 24px; color: var(--kv-copper-bright); }
+
+    .kv-brand-title {
+      margin: 0;
+      font-family: 'Zen Dots', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--kv-copper-bright);
+    }
+
+    .kv-brand-sub {
+      margin: 2px 0 0;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--kv-muted);
+    }
+
+    .kv-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 4px;
+      background: rgba(12, 11, 14, 0.85);
+      border: 1px solid rgba(184, 115, 51, 0.3);
+      border-radius: 12px;
+    }
+
+    .kv-tab {
+      padding: 9px 16px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--kv-muted);
+      font-family: 'Zen Dots', sans-serif;
+      font-size: 0.66rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .kv-tab:hover { color: var(--kv-copper-bright); }
+
+    .kv-tab.kv-tab-active {
+      color: var(--kv-copper-bright);
+      background: rgba(184, 115, 51, 0.16);
+      border-color: rgba(184, 115, 51, 0.5);
+      box-shadow: 0 0 14px rgba(168, 40, 47, 0.22);
+    }
+
+    /* --- Cards --- */
+    .kv-card {
+      background: linear-gradient(160deg, rgba(28, 25, 34, 0.94), rgba(18, 16, 22, 0.96));
+      border: 1px solid rgba(184, 115, 51, 0.3);
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(224, 144, 74, 0.12);
+    }
+
+    .kv-intro {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 36px 32px;
+      text-align: center;
+    }
+
+    .kv-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      margin-bottom: 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(168, 40, 47, 0.55);
+      background: rgba(168, 40, 47, 0.18);
+      color: #f0c3a0;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .kv-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--kv-red-bright);
+      box-shadow: 0 0 10px var(--kv-red-bright);
+      animation: kv-pulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes kv-pulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+
+    .kv-title {
+      margin: 0 0 16px;
+      font-family: 'Zen Dots', sans-serif;
+      font-size: clamp(1.9rem, 4.5vw, 3rem);
+      letter-spacing: 2px;
+      line-height: 1.15;
+      color: var(--kv-text);
+      text-shadow: 0 0 18px rgba(168, 40, 47, 0.35);
+    }
+
+    .kv-accent { color: var(--kv-copper-bright); }
+
+    .kv-lead {
+      max-width: 640px;
+      margin: 0 auto 30px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.88rem;
+      line-height: 1.8;
+      color: var(--kv-muted);
+    }
+
+    .kv-lead strong { color: var(--kv-copper-bright); }
+
+    .kv-pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 32px;
+      text-align: left;
+    }
+
+    .kv-pillar {
+      padding: 16px;
+      border-radius: 12px;
+      background: rgba(12, 11, 14, 0.72);
+      border: 1px solid rgba(184, 115, 51, 0.25);
+    }
+
+    .kv-pillar h4 {
+      margin: 0 0 6px;
+      font-family: 'Zen Dots', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .kv-pillar p {
+      margin: 0;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.72rem;
+      line-height: 1.6;
+      color: var(--kv-muted);
+    }
+
+    .kv-pillar-dominance { border-color: rgba(212, 64, 64, 0.45); }
+    .kv-pillar-dominance h4 { color: var(--kv-red-bright); }
+    .kv-pillar-guile { border-color: rgba(184, 115, 51, 0.55); }
+    .kv-pillar-guile h4 { color: var(--kv-copper-bright); }
+    .kv-pillar-honor { border-color: rgba(224, 144, 74, 0.5); }
+    .kv-pillar-honor h4 { color: #f1b98a; }
+
+    /* --- Buttons --- */
+    .kv-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .kv-btn {
+      padding: 14px 24px;
+      border-radius: 10px;
+      font-family: 'Zen Dots', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .kv-btn-primary {
+      background: linear-gradient(135deg, #7d191e 0%, #b32d35 50%, #7d191e 100%);
+      border: 1px solid rgba(184, 115, 51, 0.6);
+      color: #ffe8d2;
+      box-shadow: 0 6px 20px rgba(168, 40, 47, 0.35), inset 0 1px 0 rgba(255, 220, 175, 0.25);
+    }
+
+    .kv-btn-primary:hover {
+      background: linear-gradient(135deg, #a8282f 0%, #cf3c3c 50%, #8f1d23 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(168, 40, 47, 0.48), inset 0 1px 0 rgba(255, 220, 175, 0.35);
+    }
+
+    .kv-btn-secondary {
+      background: rgba(12, 11, 14, 0.6);
+      border: 1px solid rgba(184, 115, 51, 0.35);
+      color: var(--kv-text);
+    }
+
+    .kv-btn-secondary:hover {
+      border-color: rgba(184, 115, 51, 0.7);
+      color: var(--kv-copper-bright);
+    }
+
+    /* --- Quiz --- */
+    .kv-question-wrap { max-width: 860px; margin: 0 auto; }
+
+    .kv-progress-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--kv-muted);
+    }
+
+    .kv-progress-head span:last-child { color: var(--kv-copper-bright); }
+
+    .kv-progress-track {
+      height: 8px;
+      margin-bottom: 22px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(12, 11, 14, 0.8);
+      border: 1px solid rgba(184, 115, 51, 0.25);
+    }
+
+    .kv-progress-bar {
+      height: 100%;
+      width: 12.5%;
+      background: linear-gradient(90deg, var(--kv-red), var(--kv-copper), var(--kv-copper-bright));
+      transition: width 0.5s ease;
+    }
+
+    .kv-question-card { padding: 32px; }
+
+    .kv-question-category {
+      margin-bottom: 10px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--kv-red-bright);
+    }
+
+    .kv-question-text {
+      margin: 0 0 26px;
+      font-family: 'Zen Dots', sans-serif;
+      font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--kv-text);
+    }
+
+    .kv-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .kv-option {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 170px;
+      padding: 24px;
+      text-align: left;
+      border-radius: 12px;
+      background: rgba(24, 21, 30, 0.8);
+      border: 1px solid rgba(184, 115, 51, 0.28);
+      color: var(--kv-text);
+      font-family: 'Share Tech Mono', monospace;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .kv-option:hover {
+      background: rgba(38, 32, 46, 0.92);
+      border-color: rgba(224, 144, 74, 0.7);
+      transform: translateX(4px);
+      box-shadow: 0 0 22px rgba(168, 40, 47, 0.25);
+    }
+
+    .kv-option-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kv-chip {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: 'Zen Dots', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--kv-copper-bright);
+      background: rgba(184, 115, 51, 0.15);
+      border: 1px solid rgba(184, 115, 51, 0.45);
+    }
+
+    .kv-option-index {
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #7d7268;
+    }
+
+    .kv-option-prompt {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      color: var(--kv-text);
+    }
+
+    .kv-option-cta {
+      padding-top: 12px;
+      border-top: 1px solid rgba(184, 115, 51, 0.18);
+      font-family: 'Zen Dots', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--kv-copper);
+    }
+
+    /* --- Result --- */
+    .kv-result-wrap { max-width: 980px; margin: 0 auto; }
+
+    .kv-result-card { position: relative; padding: 36px; overflow: hidden; }
+
+    .kv-result-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--kv-red), var(--kv-copper-bright), var(--kv-red));
+    }
+
+    .kv-result-grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .kv-result-emblem-col { text-align: center; }
+
+    .kv-emblem {
+      width: 210px;
+      height: 210px;
+      max-width: 100%;
+      margin: 0 auto 16px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      background: rgba(12, 11, 14, 0.9);
+      border: 2px solid rgba(184, 115, 51, 0.45);
+      box-shadow: 0 0 34px rgba(168, 40, 47, 0.28);
+    }
+
+    .kv-emblem svg { width: 100%; height: 100%; }
+
+    .kv-principles-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.64rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--kv-copper-bright);
+      border: 1px solid rgba(184, 115, 51, 0.45);
+      background: rgba(184, 115, 51, 0.1);
+    }
+
+    .kv-result-kicker {
+      margin: 0 0 4px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.66rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--kv-copper);
+    }
+
+    .kv-result-profession {
+      margin: 0 0 8px;
+      font-family: 'Zen Dots', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.9rem);
+      letter-spacing: 2px;
+      color: var(--kv-text);
+    }
+
+    .kv-result-virtue {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--kv-muted);
+    }
+
+    .kv-result-virtue strong {
+      font-family: 'Zen Dots', sans-serif;
+      font-size: 1rem;
+      color: var(--kv-copper-bright);
+    }
+
+    .kv-result-meaning {
+      margin: 0 0 28px;
+      padding: 4px 0 4px 16px;
+      border-left: 2px solid var(--kv-red);
+      font-size: 0.95rem;
+      font-style: italic;
+      line-height: 1.8;
+      color: #d8cbb9;
+    }
+
+    .kv-log-box {
+      padding: 20px;
+      margin-bottom: 28px;
+      border-radius: 12px;
+      background: rgba(12, 11, 14, 0.6);
+      border: 1px solid rgba(184, 115, 51, 0.18);
+    }
+
+    .kv-log-title {
+      margin: 0 0 12px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.66rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--kv-muted);
+    }
+
+    .kv-log-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .kv-log-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: rgba(22, 20, 26, 0.85);
+      border: 1px solid rgba(184, 115, 51, 0.16);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.72rem;
+    }
+
+    .kv-log-round { color: var(--kv-copper); }
+
+    .kv-log-choice { color: var(--kv-muted); text-align: right; }
+    .kv-log-choice strong { color: var(--kv-copper-bright); font-weight: 600; }
+    .kv-log-choice span { color: #7d7268; margin: 0 5px; }
+
+    /* --- Codex --- */
+    .kv-codex-head {
+      max-width: 760px;
+      margin: 0 auto 36px;
+      text-align: center;
+    }
+
+    .kv-codex-kicker {
+      margin: 0 0 8px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--kv-copper);
+    }
+
+    .kv-codex-title {
+      margin: 0 0 12px;
+      font-family: 'Zen Dots', sans-serif;
+      font-size: clamp(1.6rem, 3.6vw, 2.3rem);
+      letter-spacing: 2px;
+      color: var(--kv-text);
+    }
+
+    .kv-codex-title span { color: var(--kv-copper-bright); }
+
+    .kv-codex-desc {
+      margin: 0;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.78rem;
+      line-height: 1.8;
+      color: var(--kv-muted);
+    }
+
+    .kv-codex-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 40px;
+    }
+
+    .kv-codex-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 22px 18px;
+      text-align: center;
+      border-radius: 14px;
+      background: linear-gradient(160deg, rgba(28, 25, 34, 0.94), rgba(18, 16, 22, 0.96));
+      border: 1px solid rgba(184, 115, 51, 0.28);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .kv-codex-card:hover {
+      border-color: rgba(224, 144, 74, 0.65);
+      box-shadow: 0 0 26px rgba(168, 40, 47, 0.25);
+    }
+
+    .kv-codex-emblem {
+      width: 104px;
+      height: 104px;
+      margin-bottom: 14px;
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(12, 11, 14, 0.85);
+      border: 1px solid rgba(184, 115, 51, 0.28);
+    }
+
+    .kv-codex-emblem svg { width: 100%; height: 100%; }
+
+    .kv-codex-card h3 {
+      margin: 0 0 2px;
+      font-family: 'Zen Dots', sans-serif;
+      font-size: 0.92rem;
+      letter-spacing: 1px;
+      color: var(--kv-text);
+    }
+
+    .kv-codex-virtue {
+      margin: 0 0 10px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--kv-copper-bright);
+    }
+
+    .kv-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      margin-bottom: 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(184, 115, 51, 0.35);
+      background: rgba(12, 11, 14, 0.7);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.56rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--kv-muted);
+    }
+
+    .kv-codex-meaning {
+      margin: 0;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.68rem;
+      line-height: 1.65;
+      color: var(--kv-muted);
+    }
+
+    /* profession accent classes (paired with .kv-badge) */
+    .kv-accent-crimson { color: #e05555; border-color: rgba(212, 64, 64, 0.55); }
+    .kv-accent-copper { color: var(--kv-copper-bright); border-color: rgba(184, 115, 51, 0.55); }
+    .kv-accent-gold { color: #f0c37a; border-color: rgba(224, 180, 109, 0.5); }
+    .kv-accent-orange { color: #f08a5d; border-color: rgba(230, 126, 80, 0.5); }
+    .kv-accent-amber { color: #f2b072; border-color: rgba(230, 165, 92, 0.5); }
+    .kv-accent-teal { color: #c9a98a; border-color: rgba(180, 150, 120, 0.45); }
+    .kv-accent-yellow { color: #f5d49b; border-color: rgba(224, 190, 130, 0.55); }
+    .kv-accent-stone { color: #c7bdb2; border-color: rgba(180, 165, 150, 0.4); }
+
+    .kv-table-card { border-radius: 14px; overflow: hidden; }
+
+    .kv-table-head {
+      padding: 16px 24px;
+      border-bottom: 1px solid rgba(184, 115, 51, 0.2);
+      background: rgba(12, 11, 14, 0.6);
+    }
+
+    .kv-table-head h3 {
+      margin: 0;
+      font-family: 'Zen Dots', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--kv-copper-bright);
+    }
+
+    .kv-table-scroll { overflow-x: auto; }
+
+    .kv-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .kv-table thead tr {
+      border-bottom: 1px solid rgba(184, 115, 51, 0.2);
+      background: rgba(22, 20, 26, 0.7);
+    }
+
+    .kv-table th {
+      padding: 14px 24px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--kv-copper);
+      font-weight: 600;
+    }
+
+    .kv-table td {
+      padding: 15px 24px;
+      border-bottom: 1px solid rgba(184, 115, 51, 0.1);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.76rem;
+      color: #d8cbb9;
+      line-height: 1.6;
+    }
+
+    .kv-table tbody tr:hover { background: rgba(184, 115, 51, 0.06); }
+    .kv-table td:first-child { font-family: 'Zen Dots', sans-serif; color: var(--kv-text); white-space: nowrap; }
+    .kv-table td:nth-child(2) { color: var(--kv-copper); text-transform: uppercase; font-size: 0.66rem; letter-spacing: 0.08em; white-space: nowrap; }
+    .kv-table td:nth-child(3) { color: var(--kv-copper-bright); font-weight: 600; white-space: nowrap; }
+    .kv-table td:last-child { min-width: 260px; }
+
+    /* --- Motion --- */
+    @keyframes kv-fade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade { animation: kv-fade 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-fade, .kv-dot { animation: none !important; }
+      .kv-option:hover { transform: none; }
+    }
+
+    /* --- Responsive --- */
+    @media (max-width: 900px) {
+      .kv-result-grid { grid-template-columns: 1fr; }
+      .kv-codex-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .kv-intro { padding: 28px 20px; }
+      .kv-pillars { grid-template-columns: 1fr; }
+      .kv-options { grid-template-columns: 1fr; }
+      .kv-question-card, .kv-result-card { padding: 24px 20px; }
+      .kv-log-grid { grid-template-columns: 1fr; }
+      .kv-codex-grid { grid-template-columns: 1fr; }
+      .kv-tab { padding: 8px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Kilrathi toolbar (the shared page header is injected above by ../header.js) -->
+    <div class="kv-topbar">
+      <div class="kv-brand">
+        <div class="kv-crest" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2L4 7v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V7l-8-5z" stroke-linejoin="round"/>
+            <path d="M12 6l3 6-3 6-3-6 3-6z" fill="currentColor" fill-opacity="0.35"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="kv-brand-title">Kilrathi Codex</h2>
+          <p class="kv-brand-sub">Trial of the Three Principles</p>
+        </div>
+      </div>
+
+      <nav class="kv-tabs" aria-label="Codex views">
+        <button id="tab-quiz" type="button" class="kv-tab kv-tab-active" onclick="switchTab('quiz')">Trial Quiz</button>
+        <button id="tab-codex" type="button" class="kv-tab" onclick="switchTab('codex')">Codex / Reference</button>
+      </nav>
+    </div>
+
+    <main>
+
+      <!-- ==================== QUIZ VIEW ==================== -->
+      <section id="view-quiz" class="animate-fade">
+
+        <!-- 1. INTRO SCREEN -->
+        <div id="quiz-intro" class="kv-card kv-intro">
+          <div class="kv-eyebrow"><span class="kv-dot"></span>Clan Rite of Assessment</div>
+
+          <h2 class="kv-title">Discover Your <span class="kv-accent">Profession</span></h2>
+          <p class="kv-lead">
+            Eight head-to-head trials await. In each round, you will face
+            <strong>two choices</strong> &mdash; each bound to a distinct Virtue. No points are summed;
+            every choice advances your chosen Virtue directly until one stands supreme.
+          </p>
+
+          <!-- Three Pillars Preview -->
+          <div class="kv-pillars">
+            <div class="kv-pillar kv-pillar-dominance">
+              <h4>Dominance</h4>
+              <p>Raw might, command, and the will to seize control.</p>
+            </div>
+            <div class="kv-pillar kv-pillar-guile">
+              <h4>Guile</h4>
+              <p>Cunning, foresight, and outthinking every rival.</p>
+            </div>
+            <div class="kv-pillar kv-pillar-honor">
+              <h4>Honor</h4>
+              <p>Fealty, bloodline duty, and noble conduct.</p>
+            </div>
+          </div>
+
+          <div class="kv-actions">
+            <button type="button" class="kv-btn kv-btn-primary" onclick="startQuiz()">Begin the Trial</button>
+            <button type="button" class="kv-btn kv-btn-secondary" onclick="switchTab('codex')">Inspect the Codex</button>
+          </div>
+        </div>
+
+        <!-- 2. QUESTION SCREEN -->
+        <div id="quiz-question" class="hidden kv-question-wrap">
+          <div class="kv-progress-head">
+            <span id="question-counter">Round 1 of 8</span>
+            <span id="question-progress-pct">0%</span>
+          </div>
+          <div class="kv-progress-track">
+            <div id="progress-bar" class="kv-progress-bar"></div>
+          </div>
+
+          <div id="question-card" class="kv-card kv-question-card animate-fade">
+            <div id="question-category" class="kv-question-category">Round 1 &mdash; Duel</div>
+            <h3 id="question-text" class="kv-question-text"><!-- Populated by JS --></h3>
+            <div id="options-container" class="kv-options"><!-- Populated by JS --></div>
+          </div>
+        </div>
+
+        <!-- 3. RESULT SCREEN -->
+        <div id="quiz-result" class="hidden kv-result-wrap animate-fade">
+          <div class="kv-card kv-result-card">
+            <div class="kv-result-grid">
+              <!-- Profession Emblem -->
+              <div class="kv-result-emblem-col">
+                <div id="result-emblem" class="kv-emblem"><!-- SVG populated by JS --></div>
+                <div id="result-principles-badge" class="kv-principles-badge">Principles</div>
+              </div>
+
+              <!-- Profession Details -->
+              <div>
+                <p class="kv-result-kicker">Your True Calling</p>
+                <h2 id="result-profession" class="kv-result-profession">Dominator</h2>
+                <div class="kv-result-virtue">
+                  <span>Virtue:</span>
+                  <strong id="result-virtue">Ascendancy</strong>
+                </div>
+
+                <blockquote id="result-meaning" class="kv-result-meaning"><!-- Meaning --></blockquote>
+
+                <!-- 8-Round Choice Log -->
+                <div class="kv-log-box">
+                  <p class="kv-log-title">Your 8-Round Virtue Path</p>
+                  <div id="result-round-log" class="kv-log-grid"><!-- Populated by JS --></div>
+                </div>
+
+                <div class="kv-actions" style="justify-content:flex-start;">
+                  <button type="button" class="kv-btn kv-btn-primary" onclick="startQuiz()">Retake the Trial</button>
+                  <button type="button" class="kv-btn kv-btn-secondary" onclick="switchTab('codex')">View All 8 Professions</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== CODEX / REFERENCE VIEW ==================== -->
+      <section id="view-codex" class="hidden animate-fade">
+        <div class="kv-codex-head">
+          <p class="kv-codex-kicker">Imperial Archives</p>
+          <h2 class="kv-codex-title">Codex of the <span>Eight Professions</span></h2>
+          <p class="kv-codex-desc">
+            Every Kilrathi is shaped by their alignment with Dominance, Guile, and Honor &mdash;
+            or by transcending them all.
+          </p>
+        </div>
+
+        <!-- Cards Grid (8 custom emblems) -->
+        <div id="codex-grid" class="kv-codex-grid"><!-- Populated by JS --></div>
+
+        <!-- Reference Table -->
+        <div class="kv-card kv-table-card">
+          <div class="kv-table-head">
+            <h3>Master Reference Table</h3>
+          </div>
+          <div class="kv-table-scroll">
+            <table class="kv-table">
+              <thead>
+                <tr>
+                  <th>Profession</th>
+                  <th>Principles</th>
+                  <th>Virtue</th>
+                  <th>Meaning</th>
+                </tr>
+              </thead>
+              <tbody id="codex-table-body"><!-- Populated by JS --></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    /**
+     * Master Codex Data: The 8 Kilrathi Professions
+     */
+    const PROFESSIONS = [
+      {
+        profession: "Warlord",
+        principles: "Dominance",
+        virtue: "Might",
+        meaning: "The strong have the right and duty to lead.",
+        accent: "kv-accent-crimson"
+      },
+      {
+        profession: "Stalker",
+        principles: "Guile",
+        virtue: "Cunning",
+        meaning: "Victory belongs to those who outthink their enemies.",
+        accent: "kv-accent-copper"
+      },
+      {
+        profession: "Clan Steward",
+        principles: "Honor",
+        virtue: "Fealty",
+        meaning: "One must remain loyal to clan, bloodline, and sworn lord.",
+        accent: "kv-accent-gold"
+      },
+      {
+        profession: "Commander",
+        principles: "Dominance + Guile",
+        virtue: "Conquest",
+        meaning: "Rule is earned through both force and strategy.",
+        accent: "kv-accent-orange"
+      },
+      {
+        profession: "Enforcer",
+        principles: "Dominance + Honor",
+        virtue: "Glory",
+        meaning: "Greatness comes from leading boldly and winning honorably.",
+        accent: "kv-accent-amber"
+      },
+      {
+        profession: "Truth Hunter",
+        principles: "Guile + Honor",
+        virtue: "Ingenuity",
+        meaning: "Cleverness is noble when used to serve one's clan.",
+        accent: "kv-accent-teal"
+      },
+      {
+        profession: "Dominator",
+        principles: "Dominance + Guile + Honor",
+        virtue: "Ascendancy",
+        meaning: "The ideal Kilrathi rises above all rivals through strength, cunning, and loyalty.",
+        accent: "kv-accent-yellow"
+      },
+      {
+        profession: "Teacher",
+        principles: "None",
+        virtue: "Wisdom",
+        meaning: "Understanding one's place in the greater order, recognizing that strength, cunning, and loyalty are means rather than ends.",
+        accent: "kv-accent-stone"
+      }
+    ];
+
+    /**
+     * Bespoke Inline SVG Emblems for all 8 Professions
+     */
+    const EMBLEMS = {
+      "Warlord": `
+        <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g-warlord" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#cf3c3c"/>
+              <stop offset="100%" stop-color="#7d191e"/>
+            </linearGradient>
+          </defs>
+          <polygon points="60,8 106,34 106,86 60,112 14,86 14,34" fill="#16141a" stroke="#cf3c3c" stroke-width="2.5"/>
+          <path d="M36 88 L84 32 M84 88 L36 32" stroke="#d4a359" stroke-width="4" stroke-linecap="round"/>
+          <path d="M60 18 L70 46 L60 98 L50 46 Z" fill="url(#g-warlord)" stroke="#d4a359" stroke-width="2"/>
+          <path d="M40 50 L80 50" stroke="#d4a359" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="60" cy="50" r="6" fill="#0c0b0e" stroke="#d4a359" stroke-width="2"/>
+        </svg>`,
+      "Stalker": `
+        <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g-stalker" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#7dd3fc"/>
+              <stop offset="100%" stop-color="#0369a1"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="48" fill="#16141a" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4"/>
+          <path d="M22 60 Q60 22 98 60 Q60 98 22 60 Z" fill="#0c0b0e" stroke="url(#g-stalker)" stroke-width="3"/>
+          <ellipse cx="60" cy="60" rx="14" ry="22" fill="url(#g-stalker)"/>
+          <path d="M60 40 L63 60 L60 80 L57 60 Z" fill="#0c0b0e"/>
+          <path d="M35 25 L48 38 M85 25 L72 38" stroke="#d4a359" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`,
+      "Clan Steward": `
+        <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g-steward" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f3d08b"/>
+              <stop offset="100%" stop-color="#b07d4f"/>
+            </linearGradient>
+          </defs>
+          <path d="M60 12 L100 28 V60 C100 84 82 100 60 110 C38 100 20 84 20 60 V28 Z" fill="#16141a" stroke="url(#g-steward)" stroke-width="3"/>
+          <path d="M60 24 L86 35 V58 C86 76 74 88 60 96 C46 88 34 76 34 58 V35 Z" fill="none" stroke="#b07d4f" stroke-width="1.5"/>
+          <path d="M60 34 V82 M42 54 H78" stroke="url(#g-steward)" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="60" cy="54" r="9" fill="#0c0b0e" stroke="url(#g-steward)" stroke-width="2.5"/>
+        </svg>`,
+      "Commander": `
+        <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g-cmd" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fb923c"/>
+              <stop offset="100%" stop-color="#9a3412"/>
+            </linearGradient>
+          </defs>
+          <rect x="18" y="18" width="84" height="84" rx="14" transform="rotate(45 60 60)" fill="#16141a" stroke="url(#g-cmd)" stroke-width="2.5"/>
+          <path d="M36 74 L60 46 L84 74" fill="none" stroke="#d4a359" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M36 58 L60 30 L84 58" fill="none" stroke="url(#g-cmd)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="60" cy="82" r="6" fill="#d4a359"/>
+        </svg>`,
+      "Enforcer": `
+        <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g-enf" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fcd34d"/>
+              <stop offset="100%" stop-color="#b45309"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="46" fill="#16141a" stroke="url(#g-enf)" stroke-width="2.5"/>
+          <path d="M60 16 L68 44 L98 44 L73 61 L82 90 L60 72 L38 90 L47 61 L22 44 L52 44 Z" fill="url(#g-enf)" fill-opacity="0.2" stroke="url(#g-enf)" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M60 28 L66 56 L60 88 L54 56 Z" fill="#cf3c3c" stroke="#fcd34d" stroke-width="1.5"/>
+        </svg>`,
+      "Truth Hunter": `
+        <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g-truth" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#5eead4"/>
+              <stop offset="100%" stop-color="#0f766e"/>
+            </linearGradient>
+          </defs>
+          <polygon points="60,10 108,60 60,110 12,60" fill="#16141a" stroke="url(#g-truth)" stroke-width="2.5"/>
+          <circle cx="60" cy="60" r="24" fill="none" stroke="#d4a359" stroke-width="2"/>
+          <path d="M60 22 L66 54 L98 60 L66 66 L60 98 L54 66 L22 60 L54 54 Z" fill="url(#g-truth)" stroke="#0c0b0e" stroke-width="1.5"/>
+          <circle cx="60" cy="60" r="6" fill="#d4a359"/>
+        </svg>`,
+      "Dominator": `
+        <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g-emp" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="50%" stop-color="#d4a359"/>
+              <stop offset="100%" stop-color="#92400e"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="50" fill="#16141a" stroke="url(#g-emp)" stroke-width="3"/>
+          <circle cx="60" cy="60" r="40" fill="none" stroke="#cf3c3c" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <path d="M26 78 L32 42 L48 56 L60 28 L72 56 L88 42 L94 78 Z" fill="url(#g-emp)" stroke="#fef08a" stroke-width="1.5" stroke-linejoin="round"/>
+          <rect x="26" y="82" width="68" height="8" rx="3" fill="url(#g-emp)"/>
+          <circle cx="60" cy="64" r="6" fill="#a8282f" stroke="#fef08a" stroke-width="1.5"/>
+        </svg>`,
+      "Teacher": `
+        <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g-teach" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e7e5e4"/>
+              <stop offset="100%" stop-color="#78716c"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="46" fill="#16141a" stroke="url(#g-teach)" stroke-width="2"/>
+          <circle cx="60" cy="60" r="30" fill="none" stroke="#d4a359" stroke-width="2"/>
+          <circle cx="60" cy="60" r="16" fill="none" stroke="url(#g-teach)" stroke-width="1.5"/>
+          <circle cx="60" cy="60" r="5" fill="#d4a359"/>
+          <path d="M60 14 V26 M60 94 V106 M14 60 H26 M94 60 H106" stroke="#d4a359" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`
+    };
+
+    /**
+     * 8-Round Binary-Choice Virtue Duel Scenarios
+     * Rounds 1-4: Opening Bracket (all 8 virtues appear once)
+     * Rounds 5-6: Semifinal Duels (between the 4 winning virtues)
+     * Round 7: Grand Final Duel (between the 2 semifinal winners)
+     * Round 8: Championship Confirmation Duel (reigning champion vs. final challenger)
+     */
+    const VIRTUE_PROMPTS = {
+      "Might": "Assert absolute strength so none dare defy your will.",
+      "Cunning": "Outthink the opposition and strike where they least expect.",
+      "Fealty": "Stand unwavering by your sworn oath, clan, and bloodline.",
+      "Conquest": "Combine overwhelming force with disciplined battlefield strategy.",
+      "Glory": "Lead boldly from the front and claim an honorable victory.",
+      "Ingenuity": "Turn sharp intellect into noble service for your clan.",
+      "Ascendancy": "Unite strength, cunning, and loyalty to rise above every rival.",
+      "Wisdom": "Recognize that power, guile, and loyalty are means, not ends."
+    };
+
+    const ROUND_SCENARIOS = [
+      { title: "Round 1 of 8 — Opening Duel", prompt: "A rival clan challenges your outpost at dawn. Which Virtue guides your first move?" },
+      { title: "Round 2 of 8 — Opening Duel", prompt: "A sworn lord demands an impossible campaign. How do you answer?" },
+      { title: "Round 3 of 8 — Opening Duel", prompt: "The borderlands are fractured and ripe for order. What defines true rule?" },
+      { title: "Round 4 of 8 — Opening Duel", prompt: "A whispered conspiracy threatens the High Council. How do you respond?" },
+      { title: "Round 5 of 8 — Semifinal Duel", prompt: "Two proven Virtues clash for mastery of your spirit. Which prevails?" },
+      { title: "Round 6 of 8 — Semifinal Duel", prompt: "War engulfs the sector. Only one guiding code can carry you through." },
+      { title: "Round 7 of 8 — Final Ascension", prompt: "You stand at the threshold of your destiny. Which Virtue claims your soul?" },
+      { title: "Round 8 of 8 — Sovereign Proof", prompt: "One last challenger tests your resolve. Seal the Virtue that defines you." }
+    ];
+
+    // Quiz Tournament State
+    let currentRound = 0; // 0 to 7
+    let openingPairs = [];
+    let roundWinners = [];
+    let roundLog = [];
+    let finalVirtue = null;
+
+    /**
+     * Shuffle helper (Fisher-Yates)
+     */
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /**
+     * Switch between Quiz and Codex views
+     */
+    function switchTab(tab) {
+      const viewQuiz = document.getElementById('view-quiz');
+      const viewCodex = document.getElementById('view-codex');
+      const tabQuiz = document.getElementById('tab-quiz');
+      const tabCodex = document.getElementById('tab-codex');
+
+      if (tab === 'quiz') {
+        viewQuiz.classList.remove('hidden');
+        viewCodex.classList.add('hidden');
+        tabQuiz.className = 'kv-tab kv-tab-active';
+        tabCodex.className = 'kv-tab';
+      } else {
+        viewQuiz.classList.add('hidden');
+        viewCodex.classList.remove('hidden');
+        tabCodex.className = 'kv-tab kv-tab-active';
+        tabQuiz.className = 'kv-tab';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * Start / Reset 8-Round Virtue Duel Quiz
+     */
+    function startQuiz() {
+      currentRound = 0;
+      roundWinners = [];
+      roundLog = [];
+      finalVirtue = null;
+
+      // Pair all 8 virtues randomly into 4 opening duels (Rounds 1-4)
+      const allVirtues = shuffle(PROFESSIONS.map(p => p.virtue));
+      openingPairs = [
+        [allVirtues[0], allVirtues[1]],
+        [allVirtues[2], allVirtues[3]],
+        [allVirtues[4], allVirtues[5]],
+        [allVirtues[6], allVirtues[7]]
+      ];
+
+      document.getElementById('quiz-intro').classList.add('hidden');
+      document.getElementById('quiz-result').classList.add('hidden');
+      document.getElementById('quiz-question').classList.remove('hidden');
+      renderRound();
+    }
+
+    /**
+     * Determine the two opposing Virtues for the current round
+     */
+    function getMatchup(roundIndex) {
+      if (roundIndex < 4) {
+        return openingPairs[roundIndex];
+      }
+      if (roundIndex === 4) {
+        return [roundWinners[0], roundWinners[1]];
+      }
+      if (roundIndex === 5) {
+        return [roundWinners[2], roundWinners[3]];
+      }
+      if (roundIndex === 6) {
+        return [roundWinners[4], roundWinners[5]];
+      }
+      // Round 8 (index 7): Final Champion vs. Runner-up of Round 7
+      const champ = roundWinners[6];
+      const runnerUp = (roundWinners[4] === champ) ? roundWinners[5] : roundWinners[4];
+      return [champ, runnerUp];
+    }
+
+    /**
+     * Render Current Round (2 side-by-side Virtue Choice Cards)
+     */
+    function renderRound() {
+      const totalRounds = 8;
+      const pct = Math.round((currentRound / totalRounds) * 100);
+      const scenario = ROUND_SCENARIOS[currentRound];
+      const [virtueA, virtueB] = getMatchup(currentRound);
+
+      document.getElementById('question-counter').textContent = `Round ${currentRound + 1} of ${totalRounds}`;
+      document.getElementById('question-progress-pct').textContent = `${pct}%`;
+      document.getElementById('progress-bar').style.width = `${Math.max(pct, 12.5)}%`;
+
+      const card = document.getElementById('question-card');
+      card.classList.remove('animate-fade');
+      void card.offsetWidth; // trigger reflow
+      card.classList.add('animate-fade');
+
+      document.getElementById('question-category').textContent = scenario.title;
+      document.getElementById('question-text').textContent = scenario.prompt;
+
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+
+      [virtueA, virtueB].forEach((virtue, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'kv-option';
+        btn.innerHTML = `
+          <div>
+            <div class="kv-option-top">
+              <span class="kv-chip">${virtue}</span>
+              <span class="kv-option-index">Option ${idx === 0 ? 'I' : 'II'}</span>
+            </div>
+            <p class="kv-option-prompt">${VIRTUE_PROMPTS[virtue]}</p>
+          </div>
+          <div class="kv-option-cta">Choose ${virtue}</div>
+        `;
+        btn.onclick = () => selectVirtue(virtue, virtueA, virtueB);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    /**
+     * Handle Binary Virtue Selection
+     */
+    function selectVirtue(chosen, virtueA, virtueB) {
+      const defeated = chosen === virtueA ? virtueB : virtueA;
+      roundWinners.push(chosen);
+      roundLog.push({
+        round: currentRound + 1,
+        chosen,
+        defeated
+      });
+
+      currentRound++;
+      if (currentRound < 8) {
+        renderRound();
+      } else {
+        finalVirtue = chosen;
+        showResult();
+      }
+    }
+
+    /**
+     * Render Result Screen with Winning Profession & 8-Round Choice Log
+     */
+    function showResult() {
+      document.getElementById('quiz-question').classList.add('hidden');
+      document.getElementById('quiz-result').classList.remove('hidden');
+
+      const match = PROFESSIONS.find(p => p.virtue === finalVirtue) || PROFESSIONS[0];
+
+      document.getElementById('result-emblem').innerHTML = EMBLEMS[match.profession];
+      document.getElementById('result-principles-badge').textContent = match.principles === 'None' ? 'Transcendent (None)' : match.principles;
+      document.getElementById('result-profession').textContent = match.profession;
+      document.getElementById('result-virtue').textContent = match.virtue;
+      document.getElementById('result-meaning').textContent = `"${match.meaning}"`;
+
+      const logContainer = document.getElementById('result-round-log');
+      logContainer.innerHTML = roundLog.map(entry => `
+        <div class="kv-log-row">
+          <span class="kv-log-round">R${entry.round}</span>
+          <span class="kv-log-choice">
+            <strong>${entry.chosen}</strong>
+            <span>over</span>
+            ${entry.defeated}
+          </span>
+        </div>
+      `).join('');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * Populate Codex Grid & Reference Table on Load
+     */
+    function renderCodex() {
+      const grid = document.getElementById('codex-grid');
+      const tbody = document.getElementById('codex-table-body');
+
+      grid.innerHTML = PROFESSIONS.map(p => `
+        <div class="kv-codex-card">
+          <div class="kv-codex-emblem">${EMBLEMS[p.profession]}</div>
+          <h3>${p.profession}</h3>
+          <p class="kv-codex-virtue">${p.virtue}</p>
+          <span class="kv-badge ${p.accent}">${p.principles}</span>
+          <p class="kv-codex-meaning">${p.meaning}</p>
+        </div>
+      `).join('');
+
+      tbody.innerHTML = PROFESSIONS.map(p => `
+        <tr>
+          <td>${p.profession}</td>
+          <td>${p.principles}</td>
+          <td>${p.virtue}</td>
+          <td>${p.meaning}</td>
+        </tr>
+      `).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', renderCodex);
+  </script>
+
+  <script src="../header.js"></script>
+  <script src="../footer.js"></script>
+</body>
+</html>
