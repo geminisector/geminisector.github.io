@@ -492,6 +492,33 @@
       color: var(--kv-copper-bright);
     }
 
+    .kv-result-house {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: -12px 0 20px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      color: var(--kv-muted);
+    }
+
+    .kv-result-house strong {
+      font-family: 'Zen Dots', sans-serif;
+      font-size: 0.92rem;
+      letter-spacing: 0.04em;
+      color: var(--kv-red-bright);
+    }
+
+    .kv-result-house em {
+      font-style: normal;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--kv-copper);
+    }
+
     .kv-result-meaning {
       margin: 0 0 28px;
       padding: 4px 0 4px 16px;
@@ -632,6 +659,21 @@
       color: var(--kv-copper-bright);
     }
 
+    .kv-codex-house {
+      margin: 0 0 10px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.06em;
+      color: var(--kv-muted);
+    }
+
+    .kv-codex-house strong {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--kv-red-bright);
+      font-weight: 600;
+    }
+
     .kv-badge {
       display: inline-block;
       padding: 3px 10px;
@@ -717,6 +759,7 @@
     .kv-table td:first-child { font-family: 'Zen Dots', sans-serif; color: var(--kv-text); white-space: nowrap; }
     .kv-table td:nth-child(2) { color: var(--kv-copper); text-transform: uppercase; font-size: 0.66rem; letter-spacing: 0.08em; white-space: nowrap; }
     .kv-table td:nth-child(3) { color: var(--kv-copper-bright); font-weight: 600; white-space: nowrap; }
+    .kv-table td:nth-child(4) { color: var(--kv-muted); white-space: nowrap; }
     .kv-table td:last-child { min-width: 260px; }
 
     /* --- Motion --- */
@@ -846,6 +889,11 @@
                   <span>Virtue:</span>
                   <strong id="result-virtue">Ascendancy</strong>
                 </div>
+                <div class="kv-result-house">
+                  <span>House:</span>
+                  <strong id="result-house">House Kiranka</strong>
+                  <em id="result-house-note">Leaders, administrators</em>
+                </div>
 
                 <blockquote id="result-meaning" class="kv-result-meaning"><!-- Meaning --></blockquote>
 
@@ -892,6 +940,7 @@
                   <th>Profession</th>
                   <th>Principles</th>
                   <th>Virtue</th>
+                  <th>House</th>
                   <th>Meaning</th>
                 </tr>
               </thead>
@@ -912,6 +961,8 @@
     const PROFESSIONS = [
       {
         profession: "Warlord",
+        house: "House Caxki",
+        houseNote: "Honorable soldiers",
         principles: "Dominance",
         virtue: "Might",
         meaning: "The strong have the right and duty to lead.",
@@ -919,6 +970,8 @@
       },
       {
         profession: "Stalker",
+        house: "House Qarg",
+        houseNote: "Sneaky politicians",
         principles: "Guile",
         virtue: "Cunning",
         meaning: "Victory belongs to those who outthink their enemies.",
@@ -926,6 +979,8 @@
       },
       {
         profession: "Clan Steward",
+        house: "House Ragitagha",
+        houseNote: "Purists, archivists",
         principles: "Honor",
         virtue: "Fealty",
         meaning: "One must remain loyal to clan, bloodline, and sworn lord.",
@@ -933,6 +988,8 @@
       },
       {
         profession: "Commander",
+        house: "House Sihkag",
+        houseNote: "Practical/pragmatic",
         principles: "Dominance + Guile",
         virtue: "Conquest",
         meaning: "Rule is earned through both force and strategy.",
@@ -940,6 +997,8 @@
       },
       {
         profession: "Enforcer",
+        house: "House Sutaghi",
+        houseNote: "Religious",
         principles: "Dominance + Honor",
         virtue: "Glory",
         meaning: "Greatness comes from leading boldly and winning honorably.",
@@ -947,6 +1006,8 @@
       },
       {
         profession: "Truth Hunter",
+        house: "House Ki'ra",
+        houseNote: "Hunters, spies, inventors",
         principles: "Guile + Honor",
         virtue: "Ingenuity",
         meaning: "Cleverness is noble when used to serve one's clan.",
@@ -954,6 +1015,8 @@
       },
       {
         profession: "Dominator",
+        house: "House Kiranka",
+        houseNote: "Leaders, administrators",
         principles: "Dominance + Guile + Honor",
         virtue: "Ascendancy",
         meaning: "The ideal Kilrathi rises above all rivals through strength, cunning, and loyalty.",
@@ -961,6 +1024,8 @@
       },
       {
         profession: "Teacher",
+        house: "House Kur'u'tak",
+        houseNote: "Orators",
         principles: "None",
         virtue: "Wisdom",
         meaning: "Understanding one's place in the greater order, recognizing that strength, cunning, and loyalty are means rather than ends.",
@@ -1276,6 +1341,8 @@
       document.getElementById('result-principles-badge').textContent = match.principles === 'None' ? 'Transcendent (None)' : match.principles;
       document.getElementById('result-profession').textContent = match.profession;
       document.getElementById('result-virtue').textContent = match.virtue;
+      document.getElementById('result-house').textContent = match.house;
+      document.getElementById('result-house-note').textContent = match.houseNote;
       document.getElementById('result-meaning').textContent = `"${match.meaning}"`;
 
       const logContainer = document.getElementById('result-round-log');
@@ -1305,6 +1372,7 @@
           <div class="kv-codex-emblem">${EMBLEMS[p.profession]}</div>
           <h3>${p.profession}</h3>
           <p class="kv-codex-virtue">${p.virtue}</p>
+          <p class="kv-codex-house"><strong>${p.house}</strong>${p.houseNote}</p>
           <span class="kv-badge ${p.accent}">${p.principles}</span>
           <p class="kv-codex-meaning">${p.meaning}</p>
         </div>
@@ -1315,6 +1383,7 @@
           <td>${p.profession}</td>
           <td>${p.principles}</td>
           <td>${p.virtue}</td>
+          <td>${p.house}</td>
           <td>${p.meaning}</td>
         </tr>
       `).join('');
